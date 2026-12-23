@@ -1,0 +1,700 @@
+/**
+ * Device & browser fit layer — phones, tablets, desktops, foldables,
+ * Chrome / Safari / Firefox / Edge / Samsung Internet / iOS / Android.
+ * Complements existing globals without changing copy.
+ */
+
+/* ---------- Base fluid sizing ---------- */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	height: 100%;
+	/* Prevent horizontal bounce on some mobile browsers */
+	overflow-x: hidden;
+	width: 100%;
+}
+
+body {
+	overflow-x: hidden;
+	width: 100%;
+	max-width: 100vw;
+	min-height: 100%;
+	/* dvh with vh fallback for older browsers */
+	min-height: 100vh;
+	min-height: 100dvh;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+html,
+body,
+button,
+[role='button'],
+a {
+	overscroll-behavior-x: none;
+}
+
+button,
+[role='button'],
+a.btn,
+.btn,
+input,
+select,
+textarea {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+* {
+	-webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role='button'] {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+img,
+video,
+canvas,
+svg {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Media that must not overflow containers */
+img,
+video {
+	display: block;
+}
+
+/* Tables scroll on narrow screens instead of breaking layout */
+.table-wrap,
+.account-table-wrap,
+.admin-table-wrap,
+.wallet-table-wrap,
+.bank-history,
+.activity-table {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+table {
+	max-width: 100%;
+}
+
+/* Inputs: 16px minimum avoids iOS zoom-on-focus */
+input,
+select,
+textarea {
+	font-size: max(16px, 1em);
+	max-width: 100%;
+}
+
+/* Touch targets — WCAG / mobile usability */
+button,
+.btn,
+a.btn,
+[role='button'],
+.site-nav a,
+.admin-nav a,
+.appearance-switch,
+.appearance-chip,
+.appearance-swatch {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+.appearance-swatch,
+.appearance-chip {
+	min-width: 2.4rem;
+	min-height: 2.4rem;
+}
+
+/* ---------- Safe areas (notch, home indicator, fold) ---------- */
+.site-nav,
+.nav-inner,
+.admin-nav,
+.floating-support-chat,
+.appearance-change-bar,
+.appearance-saved-toast {
+	padding-left: max(12px, env(safe-area-inset-left, 0px));
+	padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+.floating-support-chat,
+.appearance-change-bar,
+.appearance-saved-toast,
+.appearance-review-overlay {
+	padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Layout shells ---------- */
+.app-shell,
+.account-page,
+.trade-workspace,
+.live-market-dashboard,
+.admin-shell,
+.user-dashboard,
+.wallet-experience,
+.support-experience,
+.home-hero {
+	width: 100%;
+	max-width: 100%;
+}
+
+.nav-inner,
+.account-page > *,
+.trade-workspace,
+.market-dashboard {
+	box-sizing: border-box;
+}
+
+/* Content columns — fluid, never overflow */
+.account-page,
+.admin-login-scene,
+.auth-scene {
+	padding-left: max(12px, env(safe-area-inset-left, 0px));
+	padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Breakpoints ---------- */
+
+/* Small phones */
+@media (max-width: 380px) {
+	.nav-inner {
+		padding-left: 10px;
+		padding-right: 10px;
+		min-height: 56px;
+	}
+	.card {
+		border-radius: 14px;
+	}
+	.appearance-chip-row {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.appearance-style-row {
+		grid-template-columns: 1fr;
+	}
+	.otp-digit {
+		width: 2.15rem !important;
+		height: 2.4rem !important;
+		font-size: 1.1rem !important;
+	}
+}
+
+/* Phones */
+@media (max-width: 640px) {
+	.nav-inner {
+		flex-wrap: wrap;
+		gap: 8px;
+		min-height: 60px;
+	}
+	/* Stack multi-column grids */
+	.dashboard-grid,
+	.settings-app-preference-grid,
+	.lg\:grid-cols-2,
+	.market-grid,
+	.trade-layout {
+		grid-template-columns: 1fr !important;
+	}
+	.admin-login-card {
+		margin-left: 0;
+		margin-right: 0;
+		width: 100%;
+		max-width: 100%;
+	}
+	/* Charts / media */
+	.trade-chart,
+	.live-price-chart,
+	.market-chart {
+		min-height: 220px;
+		width: 100% !important;
+	}
+	/* Sticky bars full width */
+	.appearance-change-bar {
+		left: 8px;
+		right: 8px;
+		width: auto;
+	}
+	/* Review sheet full width */
+	.appearance-review-sheet {
+		width: 100%;
+		max-width: 100%;
+		border-radius: 1rem 1rem 0 0;
+	}
+}
+
+/* Tablets */
+@media (min-width: 641px) and (max-width: 1024px) {
+	.nav-inner {
+		max-width: 100%;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	.dashboard-grid,
+	.market-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Desktops */
+@media (min-width: 1025px) {
+	.nav-inner {
+		max-width: 1280px;
+	}
+	.account-page,
+	.trade-workspace,
+	.live-market-dashboard {
+		max-width: 1280px;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+/* Large / ultrawide — keep content readable */
+@media (min-width: 1440px) {
+	.nav-inner,
+	.account-page,
+	.trade-workspace,
+	.live-market-dashboard,
+	.admin-shell main {
+		max-width: 1440px;
+	}
+}
+
+/* ---------- Landscape phones ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+	.admin-login-scene,
+	.auth-scene {
+		padding-top: 12px;
+		padding-bottom: 12px;
+	}
+	.appearance-review-overlay {
+		align-items: stretch;
+	}
+	.appearance-review-sheet {
+		max-height: 100dvh;
+		border-radius: 0;
+	}
+}
+
+/* ---------- High-DPI / retina sharpness ---------- */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+	.card {
+		border-width: 0.5px;
+	}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ---------- Forced colors / high contrast (Windows, etc.) ---------- */
+@media (forced-colors: active) {
+	.card,
+	.btn,
+	.input {
+		border: 1px solid CanvasText;
+	}
+	.btn.bg-gold,
+	.admin-login-button {
+		forced-color-adjust: none;
+	}
+}
+
+/* ---------- Print (statements / receipts) ---------- */
+@media print {
+	.site-nav,
+	.admin-nav,
+	.floating-support-chat,
+	.appearance-change-bar,
+	.appearance-review-overlay {
+		display: none !important;
+	}
+	body {
+		background: #fff;
+		color: #000;
+	}
+	.card {
+		box-shadow: none;
+		border: 1px solid #ccc;
+		break-inside: avoid;
+	}
+}
+
+/* ---------- Flex/grid children must shrink ---------- */
+.card,
+.account-panel,
+.trade-panel,
+.market-panel,
+.wallet-panel {
+	min-width: 0;
+}
+
+.flex > *,
+[class*='grid'] > * {
+	min-width: 0;
+}
+
+/* ---------- iOS Safari address-bar / 100vh issues ---------- */
+.full-viewport,
+.app-shell,
+.admin-login-scene,
+.auth-scene {
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+
+@supports (-webkit-touch-callout: none) {
+	.exchange-intro,
+	.full-viewport,
+	.app-shell,
+	.startup-screen,
+	.live-chart-wrap.is-fullscreen,
+	.appearance-review-overlay {
+		height: -webkit-fill-available;
+		min-height: -webkit-fill-available;
+	}
+	.exchange-intro-skip,
+	.user-mode-control,
+	.live-chart-toolbar,
+	.live-chart-tools {
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+	.site-nav-user-shell .nav-inner,
+	.site-nav-user-shell .user-mode-control {
+		-webkit-flex-shrink: 0;
+		flex-shrink: 0;
+	}
+}
+
+/* Sticky footers clear home indicator */
+.mobile-tab-bar,
+.bottom-nav,
+[data-mobile-tabs] {
+	padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Focus visibility (keyboard / a11y, all browsers) ---------- */
+:focus-visible {
+	outline: 2px solid var(--upgrade-accent, var(--color-gold, #c5a45f));
+	outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* ---------- App-wide responsive correction layer ---------- */
+body:has(.site-nav-user-shell),
+body:has(.admin-shell-chrome) {
+	min-width: 320px;
+}
+
+.account-page,
+.trade-workspace,
+.live-market-dashboard,
+.support-experience,
+.wallet-experience,
+.bank-page,
+.investment-experience {
+	min-width: 0;
+}
+
+.account-page :is(input,select,textarea,button),
+.admin-scope :is(input,select,textarea,button),
+.trade-workspace :is(input,select,textarea,button) {
+	max-width: 100%;
+}
+
+.account-page :is(.account-content-grid,.account-metrics,.dashboard-grid,.settings-app-preference-grid),
+.support-layout,
+.trade-workspace-grid,
+.live-market-dashboard :is(.market-grid,.dashboard-grid) {
+	min-width: 0;
+}
+
+[role='dialog'],
+.modal,
+.dialog,
+.policy-consent-dialog,
+.appearance-review-sheet {
+	max-width: calc(100vw - 24px);
+	max-height: calc(100dvh - 24px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.wallet-workflow-balance {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 12px 0;
+	padding: 14px 16px;
+}
+
+.wallet-workflow-balance>span {
+	color: var(--upgrade-accent, var(--color-gold));
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.wallet-workflow-balance .wallet-balance-value {
+	min-width: 0;
+	font-size: clamp(18px, 3vw, 24px);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+	.account-page {
+		width: min(calc(100% - 48px), 1280px);
+		padding-top: 32px;
+	}
+	body:has(.admin-shell-chrome) main.account-page,
+	body:has(.admin-shell-chrome) main {
+		padding-inline: clamp(20px, 2.5vw, 32px);
+	}
+	.account-metrics {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.account-content-grid {
+		grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+	}
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+	.account-page {
+		width: min(calc(100% - 40px), 960px);
+		padding: 28px 0 48px;
+	}
+	.account-heading {
+		align-items: flex-start;
+	}
+	.account-metrics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.account-content-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.trade-workspace-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(280px, 320px) !important;
+	}
+	.bank-history-desktop,
+	.admin-bank-history-desktop {
+		overflow-x: auto;
+	}
+}
+
+@media (max-width: 760px) {
+	.site-nav-user-shell .nav-inner {
+		min-height: 64px;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 6px;
+		padding-inline: max(8px, env(safe-area-inset-left));
+	}
+	.site-nav-user-shell .brand {
+		width: 44px;
+		height: 44px;
+		justify-content: center;
+	}
+	.site-nav-user-shell .brand-logo-image {
+		width: 30px !important;
+		height: 30px !important;
+	}
+	.site-nav-user-shell .brand-copy {
+		display: none;
+	}
+	.site-nav-user-shell .user-mode-control {
+		justify-self: center;
+		min-height: 44px;
+		gap: 4px;
+	}
+	.site-nav-user-shell .user-mode-control button {
+		min-width: 54px;
+		min-height: 44px;
+		padding-inline: 7px;
+		font-size: 9px;
+	}
+	.site-nav-user-shell .user-topbar-actions {
+		gap: 4px;
+	}
+	.site-nav-user-shell :is(.notification-bell-button,.user-account-back,.user-market-search-button,.user-home-menu) {
+		width: 44px !important;
+		height: 44px !important;
+		min-width: 44px !important;
+		min-height: 44px !important;
+	}
+	.site-nav-user-shell .user-topbar-actions>.language-selector,
+	.site-nav-user-shell .user-topbar-identity {
+		display: none;
+	}
+	.user-market-search-shell {
+		position: static;
+	}
+	.user-market-search-popover {
+		position: fixed;
+		top: calc(64px + env(safe-area-inset-top));
+		right: 10px;
+		left: 10px;
+		width: auto;
+	}
+	body:has(.site-nav-user-shell) main,
+	body:has(.site-nav-user-shell) main.account-page,
+	body:has(.dashboard-sidebar) main.user-dashboard-page {
+		padding-top: calc(82px + env(safe-area-inset-top)) !important;
+	}
+	body:has(.site-nav-user-shell) main.account-page {
+		width: 100%;
+		max-width: none;
+		padding-inline: 14px;
+		padding-bottom: calc(112px + env(safe-area-inset-bottom));
+	}
+	.account-heading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+		margin-bottom: 18px;
+	}
+	.account-heading h1 {
+		font-size: clamp(24px, 8vw, 32px);
+	}
+	.account-heading p {
+		max-width: none;
+		font-size: 13px;
+	}
+	.account-metrics,
+	.account-content-grid,
+	.support-layout,
+	.trade-workspace-grid,
+	.dashboard-grid,
+	.settings-app-preference-grid,
+	.market-grid {
+		grid-template-columns: minmax(0, 1fr) !important;
+	}
+	.account-panel,
+	.account-page .card,
+	.trade-workspace .trade-market-card,
+	.trade-workspace .trade-ticket-card,
+	.trade-workspace .trade-history-card {
+		width: 100%;
+		min-width: 0;
+	}
+	.account-page :is(.input,input,select,textarea),
+	.admin-scope :is(.input,input,select,textarea),
+	.trade-workspace :is(.input,input,select,textarea) {
+		min-height: 48px;
+		font-size: 16px !important;
+	}
+	.account-page :is(.btn,button),
+	.admin-scope :is(.btn,button),
+	.trade-workspace :is(.btn,button) {
+		min-height: 44px;
+	}
+	.table-wrap,
+	.account-table-wrap,
+	.admin-table-wrap,
+	.wallet-table-wrap,
+	.bank-history,
+	.activity-table {
+		width: 100%;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+	.bank-history-desktop,
+	.admin-bank-history-desktop {
+		display: none;
+	}
+	.bank-history-mobile,
+	.admin-bank-history-mobile {
+		display: grid;
+	}
+	.user-bottom-navigation {
+		bottom: max(6px, env(safe-area-inset-bottom));
+		width: calc(100vw - 16px);
+		max-width: 560px;
+		padding: 4px;
+	}
+	.user-bottom-navigation>a,
+	.user-bottom-navigation>button {
+		min-height: 56px;
+	}
+	.user-more-menu {
+		bottom: calc(74px + env(safe-area-inset-bottom));
+		max-height: calc(100dvh - 94px - env(safe-area-inset-bottom));
+	}
+	.user-more-groups {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.user-more-group {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 380px) {
+	.site-nav-user-shell .nav-inner {
+		grid-template-columns: 44px minmax(108px, 1fr) auto;
+		padding-inline: 6px;
+	}
+	.site-nav-user-shell .user-market-search-shell,
+	.site-nav-user-shell .user-account-back {
+		display: none !important;
+	}
+	.site-nav-user-shell .user-topbar-actions {
+		width: 44px;
+		min-width: 44px;
+		justify-content: flex-end;
+	}
+	.site-nav-user-shell .user-mode-control {
+		gap: 2px;
+	}
+	.site-nav-user-shell .user-mode-control button {
+		min-width: 50px;
+		padding-inline: 4px;
+		font-size: 8px;
+	}
+	.site-nav-user-shell .user-topbar-actions {
+		gap: 2px;
+	}
+	.site-nav-user-shell .user-topbar-actions>.user-account-back,
+	.site-nav-user-shell .user-topbar-actions>.notification-bell-button,
+	.site-nav-user-shell .user-topbar-actions>.user-market-search-shell {
+		display: grid;
+	}
+	.user-more-group {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.account-page {
+		padding-inline: 10px;
+	}
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+	.user-more-menu {
+		right: 8px;
+		bottom: 72px;
+		left: 8px;
+		width: auto;
+		max-height: calc(100dvh - 82px);
+	}
+	[role='dialog'],
+	.modal,
+	.dialog,
+	.appearance-review-sheet {
+		max-height: calc(100dvh - 16px);
+	}
+}

@@ -1,0 +1,49 @@
+.aurevia-ai-root{position:fixed;right:calc(max(16px,env(safe-area-inset-right)) + 104px);bottom:max(20px,env(safe-area-inset-bottom));z-index:60;font-family:inherit}
+.aurevia-ai-launcher{position:relative;display:flex;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:0 16px;border:1px solid rgba(231,198,116,.42);border-radius:999px;background:linear-gradient(135deg,#d9bd78,#b9913f);box-shadow:0 12px 34px rgba(0,0,0,.32);color:#102017;font-size:13px;font-weight:750;cursor:pointer}
+.aurevia-ai-launcher:hover{filter:brightness(1.06)}
+.aurevia-ai-live-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border:2px solid #07110d;border-radius:50%;background:#66d99a}
+.aurevia-ai-panel{position:absolute;right:-104px;bottom:62px;display:flex;width:min(390px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 106px));flex-direction:column;overflow:hidden;border:1px solid rgba(211,186,118,.26);border-radius:14px;background:#0b1711;box-shadow:0 24px 80px rgba(0,0,0,.48);color:#e9eee9}
+.aurevia-ai-panel[hidden]{display:none}
+.aurevia-ai-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(115deg,rgba(26,73,48,.46),rgba(10,20,15,.86))}
+.aurevia-ai-header h2{margin:3px 0 0;font-size:17px;font-weight:720;letter-spacing:-.02em}
+.aurevia-ai-header p{margin:3px 0 0;color:#aab8ad;font-size:11px}
+.aurevia-ai-eyebrow{color:#d7bd77;font-size:9px;font-weight:700;letter-spacing:.13em}
+.aurevia-ai-icon-button{display:grid;width:36px;height:36px;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.04);color:#dce5dc;cursor:pointer}
+.aurevia-ai-content{display:flex;min-height:0;flex:1;flex-direction:column;gap:11px;overflow:auto;padding:13px}
+.aurevia-ai-voice-start{padding:13px;border:1px solid rgba(211,186,118,.17);border-radius:11px;background:rgba(255,255,255,.025)}
+.aurevia-ai-voice-start p{margin:0;color:#b8c5bb;font-size:12px;line-height:1.55}
+.aurevia-ai-start-button{display:inline-flex;min-height:39px;align-items:center;gap:8px;margin-top:12px;padding:0 12px;border:1px solid rgba(221,191,112,.36);border-radius:8px;background:rgba(203,169,86,.12);color:#f1db9f;font-size:12px;font-weight:650;cursor:pointer}
+.aurevia-ai-voice{padding:10px;border:1px solid rgba(211,186,118,.16);border-radius:11px;background:rgba(255,255,255,.025);text-align:center}
+.aurevia-ai-avatar{position:relative;display:grid;min-height:124px;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:radial-gradient(ellipse at 50% 30%,rgba(38,99,66,.42),rgba(5,13,9,.95) 75%);transition:border-color .15s ease}
+.aurevia-ai-avatar.is-speaking{border-color:rgba(219,189,112,.64)}
+.aurevia-ai-avatar video{display:block;width:100%;max-height:210px;object-fit:cover}
+.aurevia-ai-avatar-placeholder{display:grid;justify-items:center;gap:7px;color:#d4bd7d}
+.aurevia-ai-avatar-placeholder span{color:#aebbae;font-size:11px}
+.aurevia-ai-avatar audio{display:none}
+.aurevia-ai-voice-state{margin:9px 0 0;color:#dce4dc;font-size:12px}
+.aurevia-ai-hint{margin:7px 0 0;color:#9eaca1;font-size:10px;line-height:1.45}
+.aurevia-ai-voice-controls{display:flex;justify-content:center;gap:9px;margin-top:10px}
+.aurevia-ai-voice-controls button{display:inline-flex;min-height:36px;align-items:center;justify-content:center;gap:6px;padding:0 11px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.045);color:#e7eee7;font-size:11px;cursor:pointer}
+.aurevia-ai-voice-controls button:disabled{opacity:.5;cursor:default}
+.aurevia-ai-messages{display:flex;min-height:55px;flex-direction:column;gap:8px}
+.aurevia-ai-message{max-width:92%;padding:9px 11px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.035)}
+.aurevia-ai-message.is-user{align-self:flex-end;border-color:rgba(212,177,93,.2);background:rgba(212,177,93,.085)}
+.aurevia-ai-message>span{color:#d7bd77;font-size:8px;font-weight:750;letter-spacing:.1em}
+.aurevia-ai-message p{margin:4px 0 0;color:#d4ddd5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.aurevia-ai-transcript{padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#b8c5bb;font-size:11px}
+.aurevia-ai-transcript p{margin:7px 0 0;white-space:pre-wrap;line-height:1.5}
+.aurevia-ai-input{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:7px;margin-top:auto}
+.aurevia-ai-input input{min-width:0;height:40px;padding:0 11px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#07110d;color:#eef3ed;font:inherit;font-size:12px}
+.aurevia-ai-input input:focus{border-color:rgba(218,189,113,.65);outline:2px solid rgba(218,189,113,.12)}
+.aurevia-ai-input button{display:grid;place-items:center;border:1px solid rgba(221,191,112,.38);border-radius:8px;background:#c9a957;color:#102017;cursor:pointer}
+.aurevia-ai-input button:disabled{opacity:.5;cursor:default}
+.aurevia-ai-loading{display:flex;align-items:center;gap:7px;color:#adb9ae;font-size:11px}
+.aurevia-ai-error{margin:0;padding:8px 10px;border:1px solid rgba(220,126,112,.25);border-radius:8px;background:rgba(130,38,28,.15);color:#efb6aa;font-size:11px;line-height:1.5}
+.aurevia-ai-footer{display:flex;align-items:flex-start;gap:7px;padding:9px 13px;border-top:1px solid rgba(255,255,255,.08);color:#93a297;font-size:9px;line-height:1.45}
+.aurevia-ai-footer svg{flex:none;color:#d3b86e}
+@media(max-width:600px){
+	.aurevia-ai-root{right:calc(max(12px,env(safe-area-inset-right)) + 104px);bottom:max(76px,calc(68px + env(safe-area-inset-bottom)))}
+	.aurevia-ai-panel{right:-104px;bottom:58px;width:min(390px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 150px))}
+	.aurevia-ai-launcher{min-height:46px;padding:0 13px}
+}
+@media(prefers-reduced-motion:reduce){.aurevia-ai-avatar{transition:none}}

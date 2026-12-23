@@ -1,0 +1,424 @@
+.live-chart-wrap{
+	--chart-surface:#09110d;
+	--chart-line:rgba(193,207,194,.13);
+	--chart-text:#d9e2dc;
+	--chart-muted:#87958a;
+	--chart-accent:#c5a45f;
+	position:relative;
+	min-width:0;
+	overflow:hidden;
+	border:1px solid var(--chart-line);
+	border-radius:12px;
+	background:linear-gradient(180deg,rgba(13,25,17,.92),var(--chart-surface));
+	color:var(--chart-text);
+	font-variant-numeric:tabular-nums;
+}
+
+.live-chart-wrap .live-chart-canvas{
+	width:100%;
+	height:clamp(320px,46vh,470px);
+	min-width:0;
+	min-height:280px;
+	background:linear-gradient(180deg,rgba(255,255,255,.012),transparent 30%);
+}
+
+.live-chart-plot{position:relative;min-width:0}
+.live-chart-canvas[aria-hidden=true]{visibility:hidden}
+.live-chart-empty-state{
+	position:absolute;
+	inset:0;
+	display:grid;
+	align-content:center;
+	justify-items:center;
+	gap:12px;
+	padding:20px;
+	background:linear-gradient(180deg,rgba(9,17,13,.92),rgba(9,17,13,.98));
+	color:var(--chart-muted);
+	font-size:12px;
+	text-align:center;
+}
+.live-chart-empty-state button{
+	min-height:36px;
+	padding:0 12px;
+	border:1px solid rgba(197,164,95,.29);
+	border-radius:5px;
+	background:rgba(197,164,95,.11);
+	color:#ead8a8;
+	font:inherit;
+	cursor:pointer;
+}
+
+.live-chart-wrap .live-chart-toolbar{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:12px;
+	padding:12px 16px;
+	border-bottom:1px solid var(--chart-line);
+	background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+}
+
+.live-chart-wrap .live-chart-timeframes,
+.live-chart-wrap .live-chart-tools{
+	display:flex;
+	min-width:0;
+	align-items:center;
+	gap:3px;
+}
+
+.live-chart-wrap .live-chart-tools{flex-wrap:wrap}
+
+.live-chart-wrap .live-chart-timeframes{
+	max-width:100%;
+	overflow-x:auto;
+	padding:3px;
+	border:1px solid var(--chart-line);
+	border-radius:5px;
+	background:rgba(0,0,0,.2);
+	scrollbar-width:none;
+}
+
+.live-chart-wrap .live-chart-timeframes::-webkit-scrollbar{display:none}
+
+.live-chart-wrap .live-chart-toolbar button{
+	min-height:36px;
+	padding:0 10px;
+	border:1px solid transparent;
+	border-radius:5px;
+	background:transparent;
+	color:var(--chart-muted);
+	font:inherit;
+	font-size:12px;
+	font-weight:600;
+	letter-spacing:.015em;
+	cursor:pointer;
+	transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+
+.live-chart-wrap .live-chart-timeframes button[aria-pressed=true],
+.live-chart-wrap .live-chart-tools button[aria-pressed=true]{
+	border-color:rgba(197,164,95,.29);
+	background:rgba(197,164,95,.11);
+	color:#ead8a8;
+}
+
+.live-chart-wrap .live-chart-toolbar button:hover{
+	border-color:rgba(197,164,95,.25);
+	background:rgba(197,164,95,.07);
+	color:#e9e3d2;
+}
+
+.live-chart-wrap .live-chart-toolbar button:focus-visible{
+	outline:2px solid var(--chart-accent);
+	outline-offset:2px;
+}
+
+.live-chart-wrap .live-chart-data-status{
+	display:inline-flex;
+	align-items:center;
+	gap:6px;
+	min-height:25px;
+	margin-left:auto;
+	padding:0 8px;
+	border:1px solid var(--chart-line);
+	border-radius:4px;
+	background:rgba(0,0,0,.16);
+	color:var(--chart-muted);
+	font-size:9px;
+	font-weight:650;
+	letter-spacing:.045em;
+}
+
+.live-chart-wrap .live-chart-data-status::before{
+	width:5px;
+	height:5px;
+	border-radius:50%;
+	background:#9b8a60;
+	content:"";
+}
+
+.live-chart-wrap .live-chart-data-status.is-current::before{background:var(--theme-positive,#69c99a)}
+.live-chart-wrap .live-chart-data-status.is-delayed::before{background:#d2aa57}
+.live-chart-wrap .live-chart-data-status.is-simulated::before{background:#c5a45f}
+.live-chart-wrap .live-chart-data-status.is-quote-only::before{background:var(--theme-positive,#69c99a)}
+.live-chart-wrap .live-chart-data-status.is-history::before{background:#c5a45f}
+.live-chart-wrap .live-chart-data-status.is-unavailable::before{background:var(--theme-negative,#d88483)}
+
+.live-chart-market-summary{
+	display:grid;
+	grid-template-columns:minmax(170px,1.35fr) repeat(4,minmax(85px,1fr));
+	align-items:center;
+	gap:16px;
+	padding:16px 18px;
+	border-bottom:1px solid var(--chart-line);
+	background:rgba(2,8,5,.36);
+}
+
+.live-chart-market-last,
+.live-chart-market-stat{display:grid;min-width:0;gap:5px}
+.live-chart-market-last>span,
+.live-chart-market-stat>span{color:#87958a;font-size:8px;font-weight:700;letter-spacing:.08em}
+.live-chart-market-last>strong{color:#f1f5ef;font-size:clamp(18px,2.1vw,25px);font-weight:650;line-height:1.15;letter-spacing:-.02em}
+.live-chart-market-last>small{font-size:10px;font-weight:650}
+.live-chart-market-stat>b{overflow:hidden;color:#d4ded6;font-size:11px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.live-chart-market-stat.is-up>b{color:var(--theme-positive,#76dba8)}
+.live-chart-market-stat.is-down>b{color:var(--theme-negative,#f08c87)}
+
+.live-chart-control-panel{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:9px;
+	padding:10px 13px;
+	border-bottom:1px solid var(--chart-line);
+	background:rgba(0,0,0,.16);
+	color:#bdc9bf;
+	font-size:10px;
+}
+
+.live-chart-control-panel>strong{color:#e5ebe2}
+.live-chart-control-panel input:not([type=checkbox]):not([type=range]){
+	width:min(180px,45vw);
+	min-height:32px;
+	padding:0 9px;
+	border:1px solid var(--chart-line);
+	border-radius:4px;
+	background:#07100b;
+	color:#e6eee8;
+	font:inherit;
+}
+.live-chart-control-panel input[type=range]{flex:1;min-width:80px;accent-color:#c5a45f}
+.live-chart-control-panel input[type=checkbox]{accent-color:#c5a45f}
+.live-chart-control-panel button{
+	min-height:30px;
+	padding:0 9px;
+	border:1px solid var(--chart-line);
+	border-radius:4px;
+	background:rgba(255,255,255,.035);
+	color:#d7e1d8;
+	font:inherit;
+	cursor:pointer;
+}
+.live-chart-control-panel button:disabled{opacity:.42;cursor:not-allowed}
+.live-chart-settings label{display:inline-flex;align-items:center;gap:6px}
+.live-chart-replay>span{color:#9eaca1;font-variant-numeric:tabular-nums}
+.live-chart-canvas.is-drawing{cursor:crosshair}
+.live-chart-buy{border-color:color-mix(in srgb,var(--theme-positive,#34D399) 40%,transparent)!important;background:color-mix(in srgb,var(--theme-positive,#34D399) 12%,transparent)!important;color:var(--theme-positive,#83e0ae)!important}
+.live-chart-sell{border-color:color-mix(in srgb,var(--theme-negative,#F87171) 40%,transparent)!important;background:color-mix(in srgb,var(--theme-negative,#F87171) 12%,transparent)!important;color:var(--theme-negative,#f09891)!important}
+
+.live-chart-wrap .live-chart-readout{
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:6px;
+	min-height:62px;
+	padding:9px 13px 10px;
+	border-bottom:1px solid rgba(193,207,194,.08);
+	color:#a9b5aa;
+	font-size:11px;
+}
+
+.live-chart-wrap .live-chart-readout-heading{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:8px;
+	min-width:0;
+}
+
+.live-chart-wrap .live-chart-readout-values{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:7px 18px;
+}
+
+.live-chart-wrap .live-chart-candle-time{
+	color:#d9e2dc;
+	font-size:11px;
+	font-weight:650;
+	letter-spacing:.01em;
+}
+
+.live-chart-wrap .live-chart-candle-direction{
+	padding:3px 7px;
+	border:1px solid transparent;
+	border-radius:4px;
+	font-size:9px;
+	font-weight:700;
+	letter-spacing:.045em;
+	text-transform:uppercase;
+}
+
+.live-chart-wrap .live-chart-candle-direction.is-up{
+	border-color:color-mix(in srgb,var(--theme-positive,#34D399) 24%,transparent);
+	background:color-mix(in srgb,var(--theme-positive,#34D399) 10%,transparent);
+	color:var(--theme-positive,#76dba8);
+}
+
+.live-chart-wrap .live-chart-candle-direction.is-down{
+	border-color:color-mix(in srgb,var(--theme-negative,#F87171) 24%,transparent);
+	background:color-mix(in srgb,var(--theme-negative,#F87171) 10%,transparent);
+	color:var(--theme-negative,#f08c87);
+}
+
+.live-chart-wrap .live-chart-candle-change{
+	font-size:10px;
+	font-weight:650;
+	font-variant-numeric:tabular-nums;
+}
+
+.live-chart-wrap .live-chart-candle-change.is-up{color:var(--theme-positive,#76dba8)}
+.live-chart-wrap .live-chart-candle-change.is-down{color:var(--theme-negative,#f08c87)}
+
+.live-chart-wrap .live-chart-value{
+	display:inline-flex;
+	align-items:baseline;
+	gap:4px;
+	color:#87958a;
+	font-size:9px;
+	letter-spacing:.06em;
+}
+
+.live-chart-wrap .live-chart-value>span{
+	color:#839087;
+	font-size:9px;
+	font-weight:700;
+}
+
+.live-chart-wrap .live-chart-value b,
+.live-chart-wrap .live-chart-quote-mark b{
+	color:#d1dad3;
+	font-size:11px;
+	font-weight:600;
+	letter-spacing:0;
+}
+
+.live-chart-wrap .live-chart-value.is-emphasis b{color:#f0f3ed}
+
+.live-chart-wrap .live-chart-quote-mark{
+	color:#87958a;
+	font-size:10px;
+}
+
+.live-chart-wrap .live-chart-quote-mark b{
+	margin-left:5px;
+	color:#ead8a8;
+}
+
+.live-chart-wrap .live-chart-update{
+	margin-left:auto;
+	color:#7d8c80;
+	font-size:9px;
+	font-weight:600;
+	letter-spacing:.06em;
+}
+
+.live-chart-wrap .live-chart-indicators{
+	display:grid;
+	gap:8px;
+	padding:0 10px 10px;
+}
+
+.live-chart-wrap .live-chart-indicator{
+	position:relative;
+	display:flex;
+	min-height:54px;
+	align-items:center;
+	gap:9px;
+	overflow:hidden;
+	padding:6px 9px;
+	border:1px solid rgba(193,207,194,.1);
+	border-radius:4px;
+	background:rgba(255,255,255,.015);
+	color:var(--chart-muted);
+	font-size:9px;
+}
+
+.live-chart-wrap .live-chart-indicator b{
+	color:var(--chart-text);
+	font-size:9px;
+	font-weight:650;
+}
+
+.live-chart-wrap .live-chart-indicator svg{
+	position:absolute;
+	inset:3px 0 0 30%;
+	width:70%;
+	height:calc(100% - 6px);
+	overflow:visible;
+}
+
+.live-chart-wrap .live-chart-indicator line{
+	stroke:rgba(193,207,194,.16);
+	stroke-dasharray:2 3;
+}
+
+.live-chart-wrap .live-chart-indicator polyline{
+	fill:none;
+	stroke:var(--chart-accent);
+	stroke-width:1.6;
+	vector-effect:non-scaling-stroke;
+}
+
+.live-chart-wrap .live-chart-message{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	min-height:58px;
+	margin:0 10px 10px;
+	padding:10px 14px;
+	border:1px solid rgba(197,164,95,.16);
+	border-radius:5px;
+	background:rgba(197,164,95,.045);
+	color:#b7aa82;
+	font-size:10px;
+	line-height:1.55;
+	text-align:center;
+}
+
+.live-chart-wrap.is-fullscreen{
+	position:fixed;
+	inset:0;
+	z-index:1000;
+	display:flex;
+	flex-direction:column;
+	overflow:auto;
+	padding:16px clamp(12px,3vw,32px);
+	border:0;
+	border-radius:0;
+	background:#070d09;
+}
+
+.live-chart-wrap.is-fullscreen .live-chart-canvas{
+	height:auto;
+	min-height:0;
+	flex:1;
+}
+
+.live-chart-wrap.is-fullscreen .live-chart-toolbar{
+	position:sticky;
+	top:0;
+	z-index:2;
+	background:rgba(7,13,9,.96);
+}
+
+@media(max-width:600px){
+	.live-chart-wrap .live-chart-toolbar{gap:6px;padding:9px}
+	.live-chart-wrap .live-chart-toolbar button{min-height:32px;padding-inline:8px}
+	.live-chart-wrap .live-chart-data-status{margin-left:0}
+	.live-chart-wrap .live-chart-timeframes{width:100%;justify-content:flex-start}
+	.live-chart-wrap .live-chart-tools{width:100%}
+	.live-chart-wrap .live-chart-canvas{height:clamp(250px,38vh,340px);min-height:250px}
+	.live-chart-market-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px}
+	.live-chart-market-last{grid-column:1/-1}
+	.live-chart-market-last>strong{font-size:22px}
+	.live-chart-market-stat>b{font-size:10px}
+	.live-chart-wrap .live-chart-readout{gap:7px;padding:9px}
+	.live-chart-wrap .live-chart-readout-heading{gap:7px}
+	.live-chart-wrap .live-chart-readout-values{gap:7px 13px}
+	.live-chart-wrap .live-chart-update{margin-left:auto}
+}
+
+@media(prefers-reduced-motion:reduce){
+	.live-chart-wrap .live-chart-toolbar button{transition:none}
+}

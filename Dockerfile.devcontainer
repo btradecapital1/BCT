@@ -1,0 +1,26 @@
+FROM node:24.22.2-bookworm
+
+ARG AUREVIA_TOOLCHAIN_REVISION=unknown
+LABEL org.opencontainers.image.title="Aurevia development toolchain" \
+	org.opencontainers.image.revision="${AUREVIA_TOOLCHAIN_REVISION}"
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+WORKDIR /opt/aurevia/toolchain
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates git openssh-client \
+	&& rm -rf /var/lib/apt/lists/*
+# Match the Codespaces-provided Docker socket group without changing socket permissions.
+RUN if ! getent group 800 >/dev/null; then groupadd --gid 800 docker-host; fi \
+	&& usermod --append --groups "$(getent group 800 | cut -d: -f1)" node
+
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+
+COPY prisma ./prisma
+RUN npx prisma generate \
+	&& npx playwright install --with-deps chromium \
+	&& rm -rf /var/lib/apt/lists/* /root/.npm/_cacache
+
+USER node
+WORKDIR /workspaces

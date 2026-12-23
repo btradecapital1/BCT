@@ -1,0 +1,1 @@
+export const ADMIN_DASHBOARD_ACTIVITY_VISIBLE_SETTING='admin_dashboard_activity_visible';

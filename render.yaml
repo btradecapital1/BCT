@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: Aurevia
+    runtime: node
+    repo: https://github.com/btradecapital1/BCT
+    branch: main
+    rootDir: .
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health

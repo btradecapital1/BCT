@@ -1,0 +1,75 @@
+import {describe,expect,it} from 'vitest';
+import {isolateExternalProviderEnvironment} from './e2e/isolate-provider-environment.mjs';
+
+describe('isolated E2E provider environment',()=>{
+	it('clears outbound provider credentials without changing local fixture configuration',()=>{
+		const environment:NodeJS.ProcessEnv={
+			NODE_ENV:'test',
+			BREVO_API_KEY:'test-brevo-key',
+			SMTP_HOST:'smtp.example.invalid',
+			RESEND_API_KEY:'test-resend-key',
+			TWILIO_AUTH_TOKEN:'test-twilio-token',
+			NEXOTP_API_KEY:'test-nexotp-key',
+			TERMII_SMS_ENABLED:'true',
+			AKEDLY_ENABLED:'true',
+			ALPACA_API_KEY:'test-alpaca-key',
+			ALPACA_API_SECRET:'test-alpaca-secret',
+			ALPACA_DATA_FEED:'sip',
+			TIINGO_API_KEY:'test-tiingo-key',
+			TWELVE_DATA_API_KEY:'test-twelve-data-key',
+			FINNHUB_API_KEY:'test-finnhub-key',
+			ALPHA_VANTAGE_API_KEY:'test-alpha-vantage-key',
+			FMP_API_KEY:'test-fmp-key',
+			BINANCE_API_KEY:'test-binance-key',
+			COINGECKO_API_KEY:'test-coingecko-key',
+			COINMARKETCAP_API_KEY:'test-coinmarketcap-key',
+			MASSIVE_API_KEY:'test-massive-key',
+			MARKET_DATA_DISPLAY_LICENSES_CONFIRMED:'true',
+			VAPID_PRIVATE_KEY:'test-vapid-private-key',
+			VAPID_SUBJECT:'mailto:test@example.invalid',
+			NEXT_PUBLIC_VAPID_PUBLIC_KEY:'test-vapid-public-key',
+			PUSH_SUBSCRIPTION_ENCRYPTION_KEY:'test-push-encryption-key',
+			PUSH_DELIVERY_WORKER_URL:'https://push.example.invalid',
+			PUSH_DELIVERY_CRON_SECRET:'test-push-cron-secret',
+			GEMINI_API_KEY:'test-gemini-key',
+			SUPABASE_URL:'https://production.example.invalid',
+			DATABASE_URL:'postgresql://localhost/aurevia_e2e',
+			AUREVIA_E2E_USER_EMAIL:'test@example.invalid',
+		};
+
+		isolateExternalProviderEnvironment(environment);
+
+		expect(environment).toMatchObject({
+			BREVO_API_KEY:'',
+			SMTP_HOST:'',
+			RESEND_API_KEY:'',
+			TWILIO_AUTH_TOKEN:'',
+			NEXOTP_API_KEY:'',
+			TERMII_SMS_ENABLED:'',
+			AKEDLY_ENABLED:'',
+			ALPACA_API_KEY:'',
+			ALPACA_API_SECRET:'',
+			ALPACA_DATA_FEED:'',
+			TIINGO_API_KEY:'',
+			TWELVE_DATA_API_KEY:'',
+			FINNHUB_API_KEY:'',
+			ALPHA_VANTAGE_API_KEY:'',
+			FMP_API_KEY:'',
+			BINANCE_API_KEY:'',
+			COINGECKO_API_KEY:'',
+			COINMARKETCAP_API_KEY:'',
+			MASSIVE_API_KEY:'',
+			MARKET_DATA_DISPLAY_LICENSES_CONFIRMED:'',
+			VAPID_PRIVATE_KEY:'',
+			VAPID_SUBJECT:'',
+			NEXT_PUBLIC_VAPID_PUBLIC_KEY:'',
+			PUSH_SUBSCRIPTION_ENCRYPTION_KEY:'',
+			PUSH_DELIVERY_WORKER_URL:'',
+			PUSH_DELIVERY_CRON_SECRET:'',
+			GEMINI_API_KEY:'',
+			SUPABASE_URL:'',
+			DATABASE_URL:'postgresql://localhost/aurevia_e2e',
+			AUREVIA_E2E_USER_EMAIL:'test@example.invalid',
+		});
+	});
+});

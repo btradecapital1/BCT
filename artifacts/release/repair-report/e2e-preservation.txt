@@ -1,0 +1,3 @@
+Original E2E evidence under artifacts/release/e2e-initial/ was preserved and not overwritten.
+
+Full E2E suite was not rerun.

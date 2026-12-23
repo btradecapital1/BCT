@@ -1,0 +1,694 @@
+/**
+ * Platform-wide visual upgrade layer.
+ * Applies appearance tokens and performance polish to existing sections
+ * without changing any user-facing wording or component structure.
+ *
+ * Sections covered:
+ *  Home, Dashboard, Wallet, Bank, Markets, Trade, Investments,
+ *  Activity, Support / Chat, Testimonials / TV, Admin, Demo & Real
+ */
+
+/* ---------- Shared accent / gain-loss performance ---------- */
+:root {
+	--upgrade-accent: var(--appearance-accent, var(--color-gold, #c5a45f));
+	--upgrade-profit: var(--color-profit, #34d399);
+	--upgrade-loss: var(--color-loss, #f87171);
+	--upgrade-radius: 1rem;
+	--upgrade-surface: var(--color-surface, rgba(16, 27, 22, 0.94));
+	--upgrade-raised: var(--color-surface-raised, rgba(21, 37, 28, 0.96));
+	--upgrade-border: var(--color-border, rgba(198, 211, 198, 0.16));
+	--upgrade-transition: 180ms ease;
+}
+
+html[data-ui-style='rounded'] {
+	--upgrade-radius: 1rem;
+}
+html[data-ui-style='soft'] {
+	--upgrade-radius: 0.65rem;
+}
+html[data-ui-style='crisp'] {
+	--upgrade-radius: 0.35rem;
+}
+
+html[data-accent='forest'] {
+	--upgrade-accent: #1a6b4a;
+}
+html[data-accent='violet'] {
+	--upgrade-accent: #7c5cfc;
+}
+html[data-accent='rose'] {
+	--upgrade-accent: #e85d8a;
+}
+html[data-accent='blue'] {
+	--upgrade-accent: #3b82f6;
+}
+html[data-accent='green'] {
+	--upgrade-accent: #22c55e;
+}
+html[data-accent='amber'] {
+	--upgrade-accent: #f59e0b;
+}
+
+/* ---------- Cards / panels across the product ---------- */
+.aurevia-route-template{min-height:100%}
+.emerald-card{
+	background:linear-gradient(145deg,rgba(12,31,24,.94),rgba(7,18,14,.98));
+	border-color:rgba(197,164,95,.16);
+	box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025);
+}
+.emerald-button{
+	min-height:44px;
+	border:1px solid rgba(197,164,95,.2);
+	transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.emerald-button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+.emerald-button:focus-visible,.emerald-input:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
+.emerald-input{background:rgba(5,17,13,.82)!important;border-color:rgba(197,164,95,.16)!important}
+.aurevia-empty-state,.aurevia-error-state{
+	min-height:180px;
+	display:grid;
+	place-items:center;
+	align-content:center;
+	text-align:center;
+	gap:.5rem;
+	padding:1.5rem;
+	border:1px solid rgba(197,164,95,.14);
+	border-radius:16px;
+	background:rgba(7,24,18,.72);
+}
+.aurevia-empty-state h3,.aurevia-error-state h3{font-size:1rem;font-weight:800}
+.aurevia-empty-state p,.aurevia-error-state p{max-width:32rem;color:var(--muted,#b8c3bd);font-size:.875rem}
+.aurevia-empty-state-mark{width:34px;height:34px;border-radius:999px;border:1px solid rgba(212,175,55,.42);box-shadow:0 0 24px rgba(35,137,96,.18)}
+.aurevia-error-state{border-color:rgba(239,116,116,.22)}
+.aurevia-empty-state-action,.aurevia-error-state-action{margin-top:.25rem}
+@media(prefers-reduced-motion:reduce){
+	.aurevia-route-template{transform:none!important}
+}
+.emerald-skeleton{
+	position:relative;
+	overflow:hidden;
+	background:linear-gradient(100deg,rgba(20,58,43,.72),rgba(31,79,59,.92),rgba(20,58,43,.72));
+	background-size:240% 100%;
+	animation:aurevia-skeleton 1.35s ease-in-out infinite;
+}
+.emerald-spinner{
+	width:22px;
+	height:22px;
+	border-radius:999px;
+	border:2px solid rgba(197,164,95,.22);
+	border-top-color:#d4af37;
+	animation:aurevia-spin .78s linear infinite;
+}
+@keyframes aurevia-skeleton{
+	from{background-position:100% 0}
+	to{background-position:-100% 0}
+}
+@keyframes aurevia-spin{
+	to{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){
+	.emerald-skeleton{animation:none}
+	.emerald-spinner{animation:none}
+}
+.card,
+.account-panel,
+.admin-login-card,
+.trade-panel,
+.market-panel,
+.wallet-panel,
+.dashboard-panel,
+.support-panel,
+.bank-panel,
+.investment-panel,
+.activity-panel {
+	border-radius: var(--upgrade-radius);
+	transition: border-color var(--upgrade-transition), box-shadow var(--upgrade-transition),
+		background var(--upgrade-transition);
+}
+
+.card:hover,
+.account-panel:hover {
+	border-color: color-mix(in srgb, var(--upgrade-accent) 28%, var(--upgrade-border));
+}
+
+/* Primary actions pick up accent */
+.btn.bg-gold,
+.btn.admin-login-button,
+button.bg-gold {
+	background: var(--upgrade-accent) !important;
+	color: #0b1220 !important;
+}
+
+/* ---------- Home ---------- */
+.home-hero,
+.home-section,
+[data-section='home'] {
+	--section-accent: var(--upgrade-accent);
+}
+
+/* ---------- Dashboard ---------- */
+.user-dashboard,
+.dashboard-shell,
+[data-section='dashboard'] .card {
+	border-radius: var(--upgrade-radius);
+}
+
+.user-dashboard .profit,
+.dashboard-shell .text-profit,
+.gain {
+	color: var(--upgrade-profit);
+}
+.user-dashboard .loss,
+.dashboard-shell .text-loss,
+.loss {
+	color: var(--upgrade-loss);
+}
+
+/* ---------- Wallet ---------- */
+.wallet-experience,
+[data-section='wallet'] {
+	--wallet-accent: var(--upgrade-accent);
+}
+
+.wallet-experience .card,
+.wallet-panel {
+	border-radius: var(--upgrade-radius);
+}
+
+/* ---------- Bank ---------- */
+.bank-page,
+.bank-panel,
+[data-section='bank'] .card {
+	border-radius: var(--upgrade-radius);
+}
+
+/* ---------- Markets + livestream movement ---------- */
+.live-market-dashboard,
+.market-dashboard,
+[data-section='markets'] {
+	--market-accent: var(--upgrade-accent);
+}
+
+.live-market-dashboard .sparkline-up,
+.market-tick-up,
+.quote-up {
+	color: var(--upgrade-profit);
+}
+.live-market-dashboard .sparkline-down,
+.market-tick-down,
+.quote-down {
+	color: var(--upgrade-loss);
+}
+
+/* Subtle pulse for live quote updates */
+@keyframes market-live-pulse {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--upgrade-accent) 35%, transparent);
+	}
+	70% {
+		box-shadow: 0 0 0 8px transparent;
+	}
+	100% {
+		box-shadow: 0 0 0 0 transparent;
+	}
+}
+
+.market-quote-live,
+.live-quote-chip,
+[data-live='true'] {
+	animation: market-live-pulse 1.6s ease-out;
+}
+
+/* ---------- Trade ---------- */
+.trade-workspace,
+.trade-scene,
+[data-section='trade'] {
+	--trade-accent: var(--upgrade-accent);
+}
+
+.trade-workspace .card,
+.trade-panel {
+	border-radius: var(--upgrade-radius);
+}
+
+.trade-buy,
+.order-side-buy {
+	color: var(--upgrade-profit);
+}
+.trade-sell,
+.order-side-sell {
+	color: var(--upgrade-loss);
+}
+
+/* ---------- Investments ---------- */
+.investment-experience,
+[data-section='investments'] .card {
+	border-radius: var(--upgrade-radius);
+}
+
+/* ---------- Account activity ---------- */
+.account-activity,
+.activity-experience,
+[data-section='activity'] .card {
+	border-radius: var(--upgrade-radius);
+}
+
+/* ---------- Support / Chat / Complaint ---------- */
+.support-experience,
+.floating-support-chat,
+[data-section='support'] {
+	--support-accent: var(--upgrade-accent);
+}
+
+.floating-support-chat .support-fab,
+.support-chat-toggle {
+	background: var(--upgrade-accent) !important;
+	color: #0b1220 !important;
+	border-radius: 999px;
+	box-shadow: 0 8px 24px color-mix(in srgb, var(--upgrade-accent) 35%, transparent);
+}
+
+/* ---------- TV / Testimonials ---------- */
+.news-tv-testimonials,
+.client-stories,
+[data-section='testimonials'] {
+	--tv-accent: var(--upgrade-accent);
+}
+
+.news-tv-testimonials .card,
+.client-story-card {
+	border-radius: var(--upgrade-radius);
+}
+
+/* ---------- Demo & Real ---------- */
+.demo-account-controls,
+[data-account-mode='DEMO'],
+[data-account-mode='REAL'] {
+	--mode-accent: var(--upgrade-accent);
+}
+
+.demo-account-controls .btn,
+.account-mode-switch {
+	border-radius: var(--upgrade-radius);
+}
+
+[data-account-mode='DEMO'] .mode-badge {
+	background: color-mix(in srgb, #f59e0b 22%, transparent);
+	color: #fbbf24;
+}
+[data-account-mode='REAL'] .mode-badge {
+	background: color-mix(in srgb, var(--upgrade-profit) 22%, transparent);
+	color: var(--upgrade-profit);
+}
+
+/* ---------- Admin (entire control center) ---------- */
+.admin-shell,
+.admin-dashboard,
+.admin-nav,
+.admin-login-scene {
+	--admin-accent: var(--upgrade-accent);
+}
+
+.admin-login-card {
+	border-radius: calc(var(--upgrade-radius) + 0.15rem);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+.admin-login-button {
+	border-radius: var(--upgrade-radius) !important;
+	transition: transform var(--upgrade-transition), filter var(--upgrade-transition);
+}
+.admin-login-button:hover:not(:disabled) {
+	filter: brightness(1.06);
+	transform: translateY(-1px);
+}
+
+.admin-nav a.active,
+.admin-nav [aria-current='page'] {
+	color: var(--upgrade-accent);
+	border-color: color-mix(in srgb, var(--upgrade-accent) 40%, transparent);
+}
+
+/* ---------- Settings / Preferences ---------- */
+.mobile-settings-page,
+.appearance-settings {
+	--settings-accent: var(--upgrade-accent);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.market-quote-live,
+	.live-quote-chip,
+	[data-live='true'] {
+		animation: none;
+	}
+	.card,
+	.account-panel,
+	.admin-login-button {
+		transition: none;
+	}
+}
+
+/* Portfolio extras */
+.portfolio-extras {
+	margin: 1.25rem 0;
+	padding: 1.15rem 1.1rem 1.25rem;
+}
+.portfolio-extras-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+.portfolio-extras-head h2 {
+	margin: 0.15rem 0 0;
+	font-size: 1.15rem;
+	font-weight: 650;
+}
+.portfolio-extras-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+.portfolio-extras-actions .btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 44px;
+}
+.portfolio-extras-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+.portfolio-extra-metric {
+	display: flex;
+	gap: 0.65rem;
+	padding: 0.75rem;
+	border-radius: var(--upgrade-radius, 0.9rem);
+	background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.portfolio-extra-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.1rem;
+	height: 2.1rem;
+	border-radius: 0.65rem;
+	background: color-mix(in srgb, var(--upgrade-accent, var(--color-gold)) 18%, transparent);
+	flex-shrink: 0;
+}
+.portfolio-extra-value {
+	margin: 0.15rem 0;
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+.portfolio-extras-alloc {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+.portfolio-extras-alloc li {
+	display: grid;
+	grid-template-columns: 6.5rem 1fr 3.5rem;
+	gap: 0.5rem;
+	align-items: center;
+	font-size: 0.88rem;
+}
+.portfolio-extras-bar {
+	height: 0.45rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	overflow: hidden;
+}
+.portfolio-extras-bar > span {
+	display: block;
+	height: 100%;
+	background: var(--upgrade-accent, var(--color-gold));
+	border-radius: inherit;
+}
+@media (max-width: 640px) {
+	.portfolio-extras-alloc li {
+		grid-template-columns: 5rem 1fr 3rem;
+	}
+}
+
+/* ---------- Compact responsive account typography ---------- */
+:root {
+	--type-page-title: clamp(1.55rem, 2.4vw, 2rem);
+	--type-section-title: 1.125rem;
+	--type-body: 0.875rem;
+	--type-label: 0.8125rem;
+	--type-caption: 0.75rem;
+	--type-body-line-height: 1.55;
+}
+
+.account-page .account-heading h1,
+.wallet-page-heading h1,
+.portfolio-heading h1,
+.user-dashboard-page .user-dashboard-welcome h1,
+.live-market-page .live-market-heading h1 {
+	font-size: var(--type-page-title);
+	line-height: 1.2;
+}
+html[data-theme-name] .admin-scope.account-page .account-heading h1 {
+	font-size: var(--type-page-title);
+	line-height: 1.2;
+}
+.account-page .card h2,
+.account-page > section > div > h2,
+.wallet-section-heading h2,
+.user-dashboard-page .user-dashboard-panel-heading h2,
+.live-market-page .live-section-title h2 {
+	font-size: var(--type-section-title);
+	line-height: 1.35;
+}
+.account-page .card > p.text-sm,
+.account-page .card > div > p.text-sm {
+	font-size: var(--type-body);
+	line-height: var(--type-body-line-height);
+}
+.account-page .account-label {
+	font-size: var(--type-label);
+	line-height: 1.45;
+}
+.account-page .account-kicker {
+	font-size: 0.6875rem;
+	line-height: 1.4;
+}
+
+/* ---------- Customer and administrator bank history ---------- */
+.bank-history-filters,
+.admin-bank-history-filters {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 0.65rem;
+	align-items: end;
+}
+.bank-history-search,
+.admin-bank-history-search {
+	grid-column: span 2;
+}
+.bank-history-filter-actions {
+	display: flex;
+	gap: 0.5rem;
+}
+.bank-history-filter-actions .btn {
+	flex: 1;
+}
+.bank-history-desktop,
+.admin-bank-history-desktop {
+	display: block;
+}
+.bank-history-mobile,
+.admin-bank-history-mobile {
+	display: none;
+}
+.bank-history-mobile-row,
+.admin-bank-history-mobile-row {
+	display: grid;
+	gap: 0.55rem;
+	min-width: 0;
+	padding: 0.9rem;
+	border: 1px solid var(--upgrade-border);
+	border-radius: 0.8rem;
+	background: color-mix(in srgb, var(--upgrade-surface) 86%, transparent);
+}
+.bank-history-mobile-row + .bank-history-mobile-row,
+.admin-bank-history-mobile-row + .admin-bank-history-mobile-row {
+	margin-top: 0.6rem;
+}
+.bank-history-mobile-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.45rem;
+}
+.bank-history-mobile-row b,
+.bank-history-mobile-row code,
+.bank-history-mobile-row time,
+.admin-bank-history-mobile-row b,
+.admin-bank-history-mobile-row code,
+.admin-bank-history-mobile-row p,
+.admin-bank-history-mobile-row small {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.bank-history-mobile-row code,
+.admin-bank-history-mobile-row code {
+	color: var(--color-muted);
+	font-size: var(--type-caption);
+}
+.bank-history-mobile-row time,
+.admin-bank-history-mobile-row time,
+.admin-bank-history-mobile-row small {
+	color: var(--color-muted);
+	font-size: var(--type-caption);
+	line-height: 1.45;
+}
+.bank-history-mobile-row dl,
+.admin-bank-history-mobile-row dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.55rem;
+	margin: 0;
+}
+.bank-history-mobile-row dl div,
+.admin-bank-history-mobile-row dl div {
+	min-width: 0;
+	padding: 0.55rem;
+	border-radius: 0.6rem;
+	background: rgba(255, 255, 255, 0.035);
+}
+.bank-history-mobile-row dt,
+.admin-bank-history-mobile-row dt {
+	color: var(--color-muted);
+	font-size: var(--type-caption);
+}
+.bank-history-mobile-row dd,
+.admin-bank-history-mobile-row dd {
+	margin: 0.2rem 0 0;
+	font-size: var(--type-label);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.bank-history-empty {
+	display: grid;
+	justify-items: start;
+	gap: 0.45rem;
+	padding: 1rem;
+	border: 1px dashed var(--upgrade-border);
+	border-radius: 0.8rem;
+}
+.bank-history-empty p {
+	margin: 0;
+	color: var(--color-muted);
+	font-size: var(--type-body);
+	line-height: var(--type-body-line-height);
+}
+.bank-status {
+	display: inline-flex;
+	align-items: center;
+	width: fit-content;
+	padding: 0.22rem 0.5rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: var(--type-caption);
+	font-weight: 650;
+	line-height: 1.35;
+	white-space: nowrap;
+}
+.bank-status--completed,
+.bank-status--posted,
+.bank-status--approved {
+	color: var(--upgrade-profit);
+}
+.bank-status--pending,
+.bank-status--processing {
+	color: #e7c56e;
+}
+.bank-status--reversed,
+.bank-status--rejected,
+.bank-status--failed {
+	color: var(--upgrade-loss);
+}
+.bank-direction {
+	font-size: var(--type-label);
+	font-weight: 650;
+}
+.bank-direction.is-credit {
+	color: var(--upgrade-profit);
+}
+.bank-direction.is-debit {
+	color: #f0a3a3;
+}
+.financial-review-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 0.85rem;
+	padding: 1rem;
+}
+.financial-review-card h2 {
+	margin: 0.45rem 0 0;
+	font-size: var(--type-section-title);
+}
+.financial-review-card p {
+	margin: 0.35rem 0;
+	font-size: var(--type-body);
+	line-height: var(--type-body-line-height);
+}
+.financial-review-card small {
+	color: var(--color-muted);
+	font-size: var(--type-caption);
+}
+.financial-review-actions {
+	display: grid;
+	gap: 0.65rem;
+	width: min(100%, 30rem);
+}
+
+@media (max-width: 900px) {
+	.bank-history-filters,
+	.admin-bank-history-filters {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.bank-history-search,
+	.admin-bank-history-search {
+		grid-column: 1 / -1;
+	}
+}
+@media (max-width: 640px) {
+	.bank-history-desktop,
+	.admin-bank-history-desktop {
+		display: none;
+	}
+	.bank-history-mobile,
+	.admin-bank-history-mobile {
+		display: block;
+	}
+	.bank-history-filters,
+	.admin-bank-history-filters {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.bank-history-search,
+	.admin-bank-history-search {
+		grid-column: auto;
+	}
+	.bank-history-filter-actions {
+		grid-column: 1 / -1;
+	}
+	.financial-review-card {
+		align-items: stretch;
+	}
+}

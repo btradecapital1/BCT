@@ -1,0 +1,281 @@
+import {AccountMode,FundingStatus,FundingType,Prisma} from '@prisma/client';
+import {beforeEach,describe,expect,it,vi} from 'vitest';
+
+const mocks=vi.hoisted(()=>({
+	requireAdmin:vi.fn(),requireFinancialReviewer:vi.fn(),transaction:vi.fn(),ensureUserLedger:vi.fn(),ensureSystemAccount:vi.fn(),
+	postDoubleEntry:vi.fn(),postWithdrawalDebitWithFee:vi.fn(),postWithdrawalRefund:vi.fn(),balance:vi.fn(),createNotification:vi.fn(),rateLimit:vi.fn(),
+	getRealWithdrawableBalance:vi.fn(),
+	enqueueWithdrawalApprovalSms:vi.fn(),cancelWithdrawalApprovalSms:vi.fn(),
+}));
+
+vi.mock('@/lib/auth',()=>({requireAdmin:mocks.requireAdmin,requireFinancialReviewer:mocks.requireFinancialReviewer}));
+vi.mock('@/lib/db',()=>({db:{$transaction:mocks.transaction}}));
+vi.mock('@/lib/ledger',()=>({ensureUserLedger:mocks.ensureUserLedger,ensureSystemAccount:mocks.ensureSystemAccount,postDoubleEntry:mocks.postDoubleEntry,postWithdrawalDebitWithFee:mocks.postWithdrawalDebitWithFee,postWithdrawalRefund:mocks.postWithdrawalRefund,balance:mocks.balance}));
+vi.mock('@/lib/notifications',()=>({createNotification:mocks.createNotification}));
+vi.mock('@/lib/rate-limit',()=>({rateLimit:mocks.rateLimit}));
+vi.mock('@/lib/serializers',()=>({jsonSafe:(value:unknown)=>value}));
+vi.mock('@/lib/real-withdrawals',()=>({getRealWithdrawableBalance:mocks.getRealWithdrawableBalance}));
+vi.mock('@/lib/platform-bank',()=>({
+	assertActiveBankAdmin:vi.fn().mockResolvedValue(undefined),
+	assertActiveBankReviewer:vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('@/lib/withdrawal-approval-sms-outbox',()=>({
+	enqueueWithdrawalApprovalSms:mocks.enqueueWithdrawalApprovalSms,
+	cancelWithdrawalApprovalSms:mocks.cancelWithdrawalApprovalSms,
+}));
+
+import {POST} from '@/app/api/admin/funding/withdrawal/route';
+
+const withdrawalId='withdrawal-1';
+let current:Record<string,unknown>;
+type MockModel=Record<string,ReturnType<typeof vi.fn>>;
+type TransactionMock={
+	$queryRaw:ReturnType<typeof vi.fn>;
+	auditLog:MockModel;
+	fundingRequest:MockModel;
+	user:MockModel;
+	ledgerTransaction:MockModel;
+};
+let tx:TransactionMock;
+const newKey=()=>crypto.randomUUID();
+
+function request(action:string,extra:Record<string,unknown>={},key=newKey()){
+	return new Request('https://aurevia.test/api/admin/funding/withdrawal',{method:'POST',headers:{'content-type':'application/json','Idempotency-Key':key},body:JSON.stringify({id:withdrawalId,action,...extra})});
+}
+
+beforeEach(()=>{
+	vi.clearAllMocks();
+	current={
+		id:withdrawalId,userId:'user-1',type:FundingType.WITHDRAWAL,accountMode:AccountMode.REAL,
+		status:FundingStatus.PENDING_REVIEW,currency:'USD',amount:new Prisma.Decimal('30000.00'),
+		feeAmount:new Prisma.Decimal('3000.00'),feePercent:new Prisma.Decimal('10'),
+		creditedAmount:new Prisma.Decimal('27000.00'),creditedCurrency:'USD',
+		withdrawalDestinationId:null,adminNote:null,approvalInitiatedById:null,completionInitiatedById:null,completionProcessingReference:null,
+	};
+	const auditedActions=new Map<string,string>();
+	tx={
+		$queryRaw:vi.fn().mockResolvedValue([]),
+		auditLog:{
+			findFirst:vi.fn(async({where}:{where:{metadata:{path:string[];equals:string}}})=>{
+				const action=auditedActions.get(where.metadata.equals);
+				return action?{id:'audit-1',action}:null;
+			}),
+			create:vi.fn(async({data}:{data:{action:string;metadata:{idempotencyKey:string}}})=>{
+				auditedActions.set(data.metadata.idempotencyKey,data.action);
+				return {};
+			}),
+		},
+		fundingRequest:{
+			findUnique:vi.fn(async()=>({...current})),
+			findUniqueOrThrow:vi.fn(async()=>({...current})),
+			findFirst:vi.fn().mockResolvedValue(null),
+			updateMany:vi.fn(async({where,data}:{where:{status:string;approvalInitiatedById?:string|null;completionInitiatedById?:string|null;completionProcessingReference?:string|null};data:Record<string,unknown>})=>{
+				if(current.status!==where.status)return {count:0};
+				for(const field of ['approvalInitiatedById','completionInitiatedById','completionProcessingReference'] as const){
+					if(field in where&&current[field]!==where[field])return {count:0};
+				}
+				current={...current,...data};return {count:1};
+			}),
+			aggregate:vi.fn().mockResolvedValue({_sum:{amount:new Prisma.Decimal(0)}}),
+		},
+		ledgerTransaction:{findUnique:vi.fn().mockResolvedValue(null)},
+		user:{findUnique:vi.fn(async({where}:{where:{id:string}})=>where.id.startsWith('admin-')?{role:'ADMIN',status:'ACTIVE'}:where.id.startsWith('reviewer-')?{role:'REVIEWER',status:'ACTIVE'}:{withdrawalEnabled:true,accountRestricted:false,status:'ACTIVE'})},
+	};
+	mocks.requireAdmin.mockResolvedValue({id:'admin-1',role:'ADMIN'});
+	mocks.transaction.mockImplementation(async(callback:(value:unknown)=>Promise<unknown>)=>callback(tx));
+	mocks.ensureUserLedger.mockResolvedValue({id:'user-ledger',currency:'USD'});
+	mocks.ensureSystemAccount.mockImplementation(async(_tx:unknown,code:string)=>({id:code.includes('FEE')?'withdrawal-fee':'withdrawal-clearing',currency:'USD'}));
+	mocks.postDoubleEntry.mockResolvedValue(undefined);
+	mocks.postWithdrawalDebitWithFee.mockResolvedValue(undefined);
+	mocks.postWithdrawalRefund.mockResolvedValue(undefined);
+	mocks.balance.mockResolvedValue(new Prisma.Decimal('100000.00'));
+	mocks.createNotification.mockResolvedValue(undefined);
+	mocks.getRealWithdrawableBalance.mockResolvedValue(new Prisma.Decimal('100000.00'));
+	mocks.enqueueWithdrawalApprovalSms.mockResolvedValue(undefined);
+	mocks.cancelWithdrawalApprovalSms.mockResolvedValue(undefined);
+});
+
+describe('administrator withdrawal lifecycle',()=>{
+	it('reviews and approves a withdrawal, then records actual external payout and posts its internal debit',async()=>{
+		mocks.requireAdmin.mockResolvedValue({id:'admin-1',role:'ADMIN'});
+		const approval=await POST(request('APPROVE'));
+		expect(approval.status).toBe(200);
+		expect(current.status).toBe(FundingStatus.APPROVED);
+		expect(current.approvalInitiatedById).toBe('admin-1');
+		expect(mocks.enqueueWithdrawalApprovalSms).toHaveBeenCalledOnce();
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
+		const processing=await POST(request('PROCESS'));
+		expect(processing.status).toBe(200);
+		expect(current.status).toBe(FundingStatus.PROCESSING);
+		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
+
+		const completed=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'}));
+		expect(completed.status).toBe(200);
+		expect(current.status).toBe(FundingStatus.COMPLETED);
+		expect(current.completionInitiatedById).toBe('admin-1');
+		expect(current.completionProcessingReference).toMatch(/^INTERNAL_LEDGER:/);
+		expect(current.processingReference).toBe('bank-transfer-123');
+		expect(mocks.postWithdrawalDebitWithFee).toHaveBeenCalledOnce();
+		expect(mocks.postWithdrawalDebitWithFee).toHaveBeenCalledWith(tx,expect.objectContaining({
+			reference:`FUNDING:${withdrawalId}:INTERNAL_WITHDRAWAL`,
+			userAccountId:'user-ledger',payoutAccountId:'withdrawal-clearing',feeAccountId:'withdrawal-fee',
+			grossAmount:new Prisma.Decimal('30000.00'),netPayout:new Prisma.Decimal('27000.00'),feeAmount:new Prisma.Decimal('3000.00'),
+		}));
+	});
+
+	it('does not allow an administrator to approve their own withdrawal request',async()=>{
+		current.userId='admin-1';
+
+		const response=await POST(request('APPROVE'));
+
+		expect(response.status).toBe(403);
+		expect(current.status).toBe(FundingStatus.PENDING_REVIEW);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('queues one SMS only for the committed approval and prevents duplicate approvals',async()=>{
+		const approvalKey=newKey();
+		const approved=await POST(request('APPROVE',{},approvalKey));
+		expect(approved.status).toBe(200);
+		expect(mocks.enqueueWithdrawalApprovalSms).toHaveBeenCalledOnce();
+		expect(mocks.enqueueWithdrawalApprovalSms).toHaveBeenCalledWith(tx,expect.objectContaining({
+			fundingRequestId:withdrawalId,
+			reference:withdrawalId,
+			amount:new Prisma.Decimal('30000.00'),
+			feeAmount:new Prisma.Decimal('3000.00'),
+			netAmount:new Prisma.Decimal('27000.00'),
+			currency:'USD',
+			netCurrency:'USD',
+		}));
+
+		const replay=await POST(request('APPROVE',{},approvalKey));
+		expect(replay.status).toBe(200);
+		expect((await replay.json()).replayed).toBe(true);
+		const duplicate=await POST(request('APPROVE'));
+		expect(duplicate.status).toBe(409);
+		expect(mocks.enqueueWithdrawalApprovalSms).toHaveBeenCalledOnce();
+	});
+
+	it('requires external payout confirmation and a reference, then posts the internal debit only once',async()=>{
+		current.status=FundingStatus.PROCESSING;
+		const invalid=await POST(request('COMPLETE'));
+		expect(invalid.status).toBe(400);
+		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
+		const missingReference=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true}));
+		expect(missingReference.status).toBe(400);
+		const completionKey=newKey();
+		const completed=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'},completionKey));
+		const body=await completed.json();
+		expect(completed.status).toBe(200);
+		expect(body.status).toBe(FundingStatus.COMPLETED);
+		expect(body.settlementReference).toBe(`FUNDING:${withdrawalId}:INTERNAL_WITHDRAWAL`);
+		const replay=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'},completionKey));
+		expect(replay.status).toBe(200);
+		expect((await replay.json()).replayed).toBe(true);
+		expect(mocks.postWithdrawalDebitWithFee).toHaveBeenCalledTimes(1);
+		expect(mocks.getRealWithdrawableBalance).toHaveBeenCalledWith(tx,'user-1',new Prisma.Decimal('100000.00'),withdrawalId);
+	});
+
+	it('rejects a payout reference already recorded on another completed withdrawal',async()=>{
+		current.status=FundingStatus.PROCESSING;
+		tx.fundingRequest.findFirst.mockResolvedValueOnce({id:'another-withdrawal'});
+		const response=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'}));
+		expect(response.status).toBe(409);
+		expect((await response.json()).error).toContain('already recorded');
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('does not debit a withdrawal when a concurrent approval status update wins',async()=>{
+		tx.fundingRequest.updateMany.mockResolvedValueOnce({count:0});
+		const response=await POST(request('APPROVE'));
+		expect(response.status).toBe(409);
+		expect(current.status).toBe(FundingStatus.PENDING_REVIEW);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('does not approve a withdrawal that would consume paper-trading collateral',async()=>{
+		mocks.getRealWithdrawableBalance.mockResolvedValue(new Prisma.Decimal('10.00'));
+
+		const response=await POST(request('APPROVE'));
+
+		expect(response.status).toBe(409);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('requires the $300 reserve to remain available after approval',async()=>{
+		mocks.getRealWithdrawableBalance.mockResolvedValue(new Prisma.Decimal('30299.99'));
+
+		const blocked=await POST(request('APPROVE'));
+		expect(blocked.status).toBe(409);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+
+		mocks.getRealWithdrawableBalance.mockResolvedValue(new Prisma.Decimal('30300.00'));
+		const approved=await POST(request('APPROVE'));
+		expect(approved.status).toBe(200);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('blocks legacy requests outside the configured payout range at completion',async()=>{
+		current.status=FundingStatus.PROCESSING;
+		current.amount=new Prisma.Decimal('29999.99');
+		const belowMinimum=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'}));
+		expect(belowMinimum.status).toBe(409);
+		expect((await belowMinimum.json()).error).toContain('$30,000');
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+
+		current.amount=new Prisma.Decimal('300000.01');
+		const aboveMaximum=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'}));
+		expect(aboveMaximum.status).toBe(409);
+		expect((await aboveMaximum.json()).error).toContain('$300,000');
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('records the actual external payout reference separately from the internal ledger settlement',async()=>{
+		const processPending=await POST(request('PROCESS'));
+		expect(processPending.status).toBe(409);
+		current.status=FundingStatus.PROCESSING;
+		current.completionInitiatedById='legacy-admin';
+		current.completionProcessingReference='old-external-reference';
+		const completed=await POST(request('COMPLETE',{confirmInternalPosting:true,confirmExternalPayout:true,externalPaymentReference:'bank-transfer-123'}));
+		expect(completed.status).toBe(200);
+		expect(current.completionProcessingReference).toMatch(/^INTERNAL_LEDGER:/);
+		expect(current.processingReference).toBe('bank-transfer-123');
+		expect(mocks.postWithdrawalDebitWithFee).toHaveBeenCalledOnce();
+	});
+
+	it('releases rejected and failed reservations without ledger changes',async()=>{
+		const rejected=await POST(request('REJECT',{note:'Destination details do not meet policy'}));
+		expect(rejected.status).toBe(200);
+		expect(current.status).toBe(FundingStatus.REJECTED);
+		expect(mocks.enqueueWithdrawalApprovalSms).not.toHaveBeenCalled();
+		expect(mocks.cancelWithdrawalApprovalSms).toHaveBeenCalledWith(tx,withdrawalId);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+		current.status=FundingStatus.PROCESSING;
+		const failed=await POST(request('FAIL',{note:'Transfer was not accepted by the receiving institution'}));
+		expect(failed.status).toBe(200);
+		expect(current.status).toBe(FundingStatus.FAILED);
+		expect(mocks.postWithdrawalDebitWithFee).not.toHaveBeenCalled();
+	});
+
+	it('locks the wallet before posting an idempotent refund for a failed payout',async()=>{
+		current.status=FundingStatus.PROCESSING;
+		tx.ledgerTransaction.findUnique.mockResolvedValue({id:'approved-debit'});
+
+		const failed=await POST(request('FAIL',{note:'Receiving institution rejected the payout'}));
+
+		expect(failed.status).toBe(200);
+		expect(mocks.postWithdrawalRefund).toHaveBeenCalledWith(tx,expect.objectContaining({
+			reference:'FUNDING:withdrawal-1:WITHDRAWAL_REFUND',userAccountId:'user-ledger',
+		}));
+		expect(tx.$queryRaw).toHaveBeenCalled();
+	});
+
+	it('uses a serializable transaction and prevents approval when other reservations consume the balance',async()=>{
+		mocks.getRealWithdrawableBalance.mockResolvedValue(new Prisma.Decimal('10.00'));
+		const response=await POST(request('APPROVE'));
+		expect(response.status).toBe(409);
+		expect(mocks.postDoubleEntry).not.toHaveBeenCalled();
+		expect(mocks.transaction).toHaveBeenCalledWith(expect.any(Function),expect.objectContaining({isolationLevel:Prisma.TransactionIsolationLevel.Serializable}));
+	});
+});

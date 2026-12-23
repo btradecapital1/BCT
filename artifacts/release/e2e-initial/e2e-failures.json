@@ -1,0 +1,20 @@
+[
+  {
+    "testName": "Complete isolated Playwright suite",
+    "file": "tests/e2e/run-isolated.mjs",
+    "failureType": "environment_issue",
+    "assertionOrException": "Isolated E2E production build failed (exit code 1).",
+    "exactErrorMessage": "Next.js build worker exited with code: null and signal: SIGTERM",
+    "stackTrace": "Not applicable: process termination occurred during Next.js build worker execution.",
+    "apiResponse": "No Playwright API journey was executed.",
+    "browserConsoleError": "No browser console error was captured.",
+    "reproducibility": "Observed during the initial isolated run.",
+    "suspectedCause": "Unconfirmed: environment memory/resource constraint terminated the Next.js build worker.",
+    "sourceFiles": [
+      "tests/e2e/run-isolated.mjs",
+      "playwright.config.ts",
+      "next.config.mjs"
+    ],
+    "immutableEvidence": "artifacts/release/e2e-initial/e2e-console.log"
+  }
+]

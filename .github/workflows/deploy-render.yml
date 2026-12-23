@@ -1,0 +1,164 @@
+name: Deploy Aurevia to Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Commit SHA to deploy (defaults to selected workflow commit)'
+        required: false
+        default: ''
+      render_service_id:
+        description: 'Render service ID (for example, srv-...)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ inputs.render_service_id || vars.RENDER_SERVICE_ID }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Verify Render API credential
+        run: |
+          if test -z "$RENDER_API_KEY" && test -z "$RENDER_DEPLOY_HOOK_URL"; then
+            echo 'RENDER_API_KEY or RENDER_DEPLOY_HOOK_URL is not available to this workflow.'
+            exit 1
+          fi
+
+      - name: Find Aurevia service and deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -n "$RENDER_DEPLOY_HOOK_URL" && test -z "$RENDER_API_KEY"; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" -o /tmp/deploy-hook.json
+            echo 'Deployment requested through the configured Render deploy hook.'
+            echo hook > /tmp/deploy-mode
+            exit 0
+          fi
+          test -n "$RENDER_API_KEY" || exit 1
+          test -n "$RENDER_SERVICE_ID" || { echo 'RENDER_SERVICE_ID input or repository variable is required for API deployment.'; exit 1; }
+          requested='${{ inputs.commit_sha }}'
+          sha="${requested:-${GITHUB_SHA}}"
+          echo "Commit: $sha"
+          : > /tmp/services.json
+          if test -n "$RENDER_SERVICE_ID"; then
+            curl -fsS "https://api.render.com/v1/services/$RENDER_SERVICE_ID" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' > /tmp/services.json
+          else
+            curl -fsS "https://api.render.com/v1/services?limit=100" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' > /tmp/services.json
+          fi
+          python3 - <<'PY' > /tmp/service.json
+          import json
+          from pathlib import Path
+          data=json.loads(Path('/tmp/services.json').read_text())
+          items=data if isinstance(data,list) else [data]
+          services=[]
+          for item in items:
+              s=item.get('service',item)
+              if isinstance(s,dict): services.append(s)
+          text=lambda v: json.dumps(v,sort_keys=True).lower()
+          def score(s):
+              t=text(s)
+              n=0
+              if 'btradecapital1/bct' in t or 'github.com/btradecapital1/bct' in t: n+=100
+              if 'aurevia-et63.onrender.com' in t: n+=80
+              if str(s.get('name','')).lower()=='aurevia': n+=50
+              return n
+          ranked=sorted(services,key=score,reverse=True)
+          for s in ranked:
+              sc=score(s)
+              if sc:
+                  print(json.dumps(s)); break
+          else:
+              raise SystemExit('No Aurevia Render service could be identified safely.')
+          PY
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('/tmp/service.json').read_text())
+          print(json.dumps({k:s.get(k) for k in ('id','name','slug','suspended','suspendedReason')},sort_keys=True))
+          PY
+          service_id=$(python3 -c 'import json;print(json.load(open("/tmp/service.json"))["id"])')
+          curl -fsS -X PATCH "https://api.render.com/v1/services/$service_id" \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            -H 'Accept: application/json' \
+            -H 'Content-Type: application/json' \
+            -d '{"rootDir":"","buildCommand":"npm ci --include=dev && npm run build","startCommand":"npm start"}' \
+            > /tmp/service-update.json
+          curl -fsS "https://api.render.com/v1/services/$service_id" \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            -H 'Accept: application/json' > /tmp/service-confirm.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('/tmp/service-confirm.json').read_text())
+          s=s.get('service',s)
+          root=s.get('rootDir')
+          if root not in ('', None, '.'):
+              raise SystemExit(f'Render root directory update could not be confirmed: {root!r}')
+          print('Render root directory confirmed as repository root.')
+          PY
+          deploy=$(curl -fsS -X POST "https://api.render.com/v1/services/$service_id/deploys" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{}')
+          deploy_id=$(printf '%s' "$deploy" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("id") or d.get("deploy",{}).get("id") or "")')
+          test -n "$deploy_id" || { echo 'Render did not return a deploy id.'; exit 1; }
+          echo "Deploy id: $deploy_id"
+          echo "$service_id" > /tmp/service_id
+          echo "$deploy_id" > /tmp/deploy_id
+          echo "$deploy" > /tmp/deploy.json
+          echo api > /tmp/deploy-mode
+
+      - name: Wait for Render deploy
+        if: env.RENDER_API_KEY != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          service_id=$(cat /tmp/service_id)
+          deploy_id=$(cat /tmp/deploy_id)
+          for i in $(seq 1 90); do
+            state=$(curl -fsS "https://api.render.com/v1/services/$service_id/deploys/$deploy_id" -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json')
+            status=$(printf '%s' "$state" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("status") or d.get("deploy",{}).get("status") or "")')
+            echo "Render deploy status: ${status:-unknown}"
+            case "$status" in
+              live|succeeded|success) exit 0;;
+              build_failed|update_failed|canceled|cancelled|failed) echo 'Render deployment failed.'; exit 1;;
+            esac
+            sleep 20
+          done
+          echo 'Timed out waiting for Render deployment.'; exit 1
+
+      - name: Verify public service
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test "$(cat /tmp/deploy-mode 2>/dev/null || true)" = hook; then
+            for i in $(seq 1 30); do
+              if curl -fsS --max-time 30 https://aurevia-et63.onrender.com/api/health >/tmp/health.json; then
+                break
+              fi
+              sleep 20
+            done
+          fi
+          url=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('/tmp/service.json')
+          if p.exists():
+              s=json.load(p.open())
+              details=s.get('serviceDetails') or {}
+              print(details.get('url') or s.get('url') or 'https://aurevia-et63.onrender.com')
+          else:
+              print('https://aurevia-et63.onrender.com')
+          PY
+          )
+          echo "Public URL: $url"
+          curl -fsS --max-time 30 "$url/api/health" >/tmp/health.json
+          python3 -m json.tool /tmp/health.json >/dev/null
+          curl -fsS --max-time 30 "$url/" >/dev/null
+          curl -fsS --max-time 30 "$url/api/market/catalogue" >/tmp/catalogue.json
+          python3 -m json.tool /tmp/catalogue.json >/dev/null
+          echo 'Production health, homepage, and market catalogue responded successfully.'

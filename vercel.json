@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "crons": [
+    {
+      "path": "/api/cron/market-tick",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/kyc-email-delivery",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/notification-delivery",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/wallet-scheduled-payments",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/news-feed",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}

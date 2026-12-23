@@ -1,0 +1,5 @@
+exact_command=node tests/e2e/run-isolated.mjs --twelve-data-mock
+environment=isolated Docker PostgreSQL loopback-only _e2e; Twelve Data mock; Chromium default unless configured
+start_utc=2026-12-20T10:41:28Z
+exit_code=1
+end_utc=2026-12-20T10:42:05Z

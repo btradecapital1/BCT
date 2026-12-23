@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" role="img" aria-labelledby="title description">
+  <title id="title">BtradeCapital global finance visualization</title>
+  <desc id="description">An abstract dark-green financial ecosystem with a globe, market lines and secure account cards.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14251b"/>
+      <stop offset=".58" stop-color="#0b1710"/>
+      <stop offset="1" stop-color="#07100b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".58" cy=".42" r=".5">
+      <stop offset="0" stop-color="#d3ae67" stop-opacity=".24"/>
+      <stop offset=".5" stop-color="#678b73" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#07100b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1d89a"/>
+      <stop offset=".5" stop-color="#b98c3f"/>
+      <stop offset="1" stop-color="#80602d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a3022" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#0d1a12" stop-opacity=".98"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#020805" flood-opacity=".58"/>
+    </filter>
+  </defs>
+  <rect width="900" height="620" rx="28" fill="url(#bg)"/>
+  <rect width="900" height="620" rx="28" fill="url(#glow)"/>
+  <g opacity=".16" stroke="#b8c8bd" stroke-width="1">
+    <path d="M0 155H900M0 310H900M0 465H900"/>
+    <path d="M150 0V620M300 0V620M450 0V620M600 0V620M750 0V620"/>
+  </g>
+  <circle cx="525" cy="322" r="226" fill="#0d2116" stroke="#82968a" stroke-opacity=".38" stroke-width="2"/>
+  <circle cx="525" cy="322" r="226" fill="none" stroke="url(#gold)" stroke-opacity=".52" stroke-width="3" stroke-dasharray="3 12"/>
+  <g fill="none" stroke="#91a699" stroke-opacity=".34" stroke-width="2">
+    <ellipse cx="525" cy="322" rx="226" ry="82"/>
+    <ellipse cx="525" cy="322" rx="226" ry="154"/>
+    <ellipse cx="525" cy="322" rx="82" ry="226"/>
+    <path d="M299 322H751M525 96V548"/>
+  </g>
+  <g fill="#b4c7ba" fill-opacity=".44">
+    <circle cx="386" cy="240" r="14"/>
+    <circle cx="601" cy="198" r="9"/>
+    <circle cx="671" cy="352" r="12"/>
+    <circle cx="448" cy="431" r="11"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="92" y="156" width="290" height="172" rx="18" fill="url(#card)" stroke="#c7ad75" stroke-opacity=".28"/>
+    <rect x="112" y="178" width="44" height="44" rx="12" fill="#d3ae67" fill-opacity=".16" stroke="#d3ae67" stroke-opacity=".42"/>
+    <path d="M134 190v20M124 200h20" stroke="#d8bd7d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M178 188h174M178 208h108" stroke="#a8b7ae" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M112 276C154 238 182 254 218 226C254 198 300 248 360 204" fill="none" stroke="#d1ac61" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="555" y="382" width="262" height="150" rx="18" fill="url(#card)" stroke="#b9c9be" stroke-opacity=".24"/>
+    <circle cx="606" cy="430" r="28" fill="#d3ae67" fill-opacity=".12" stroke="#d3ae67" stroke-opacity=".46"/>
+    <path d="M594 430l9 9 18-22" fill="none" stroke="#dfc584" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M650 420h138M650 442h102M650 464h76" stroke="#aab9af" stroke-opacity=".42" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g opacity=".72">
+    <path d="M30 520C160 470 242 530 338 470C444 403 536 470 650 410C736 364 800 394 870 342" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="338" cy="470" r="6" fill="#ddc27f"/>
+    <circle cx="650" cy="410" r="6" fill="#ddc27f"/>
+  </g>
+</svg>
