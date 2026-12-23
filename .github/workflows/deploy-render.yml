@@ -1,4 +1,4 @@
-name: Deploy Aurevia to Render
+name: Deploy BtradeCapital to Render
 
 on:
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
 
-      - name: Find Aurevia service and deploy
+      - name: Find BtradeCapital service and deploy
         shell: bash
         run: |
           set -euo pipefail

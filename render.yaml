@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: Aurevia
+    name: BtradeCapital
     runtime: node
     repo: https://github.com/btradecapital1/BCT
     branch: main
