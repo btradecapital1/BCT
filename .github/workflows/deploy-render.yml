@@ -23,6 +23,7 @@ jobs:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       RENDER_SERVICE_ID: ${{ inputs.render_service_id || vars.RENDER_SERVICE_ID }}
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RENDER_PUBLIC_URL: ${{ vars.RENDER_PUBLIC_URL }}
     steps:
       - name: Verify Render API credential
         run: |
@@ -66,7 +67,6 @@ jobs:
               t=text(s)
               n=0
               if 'btradecapital1/bct' in t or 'github.com/btradecapital1/bct' in t: n+=100
-              if 'aurevia-et63.onrender.com' in t: n+=80
               if str(s.get('name','')).lower()=='aurevia': n+=50
               return n
           ranked=sorted(services,key=score,reverse=True)
@@ -75,7 +75,7 @@ jobs:
               if sc:
                   print(json.dumps(s)); break
           else:
-              raise SystemExit('No Aurevia Render service could be identified safely.')
+              raise SystemExit('No BtradeCapital Render service could be identified safely.')
           PY
           python3 - <<'PY'
           import json
@@ -135,27 +135,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if test "$(cat /tmp/deploy-mode 2>/dev/null || true)" = hook; then
-            for i in $(seq 1 30); do
-              if curl -fsS --max-time 30 https://aurevia-et63.onrender.com/api/health >/tmp/health.json; then
-                break
-              fi
-              sleep 20
-            done
-          fi
           url=$(python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
           p=Path('/tmp/service.json')
           if p.exists():
               s=json.load(p.open())
               details=s.get('serviceDetails') or {}
-              print(details.get('url') or s.get('url') or 'https://aurevia-et63.onrender.com')
+              url=details.get('url') or s.get('url') or os.environ.get('RENDER_PUBLIC_URL')
           else:
-              print('https://aurevia-et63.onrender.com')
+              url=os.environ.get('RENDER_PUBLIC_URL')
+          if not url:
+              raise SystemExit('Set the RENDER_PUBLIC_URL repository variable to verify the deployed service.')
+          print(url.rstrip('/'))
           PY
           )
           echo "Public URL: $url"
+          if test "$(cat /tmp/deploy-mode 2>/dev/null || true)" = hook; then
+            for i in $(seq 1 30); do
+              if curl -fsS --max-time 30 "$url/api/health" >/tmp/health.json; then
+                break
+              fi
+              sleep 20
+            done
+          fi
           curl -fsS --max-time 30 "$url/api/health" >/tmp/health.json
           python3 -m json.tool /tmp/health.json >/dev/null
           curl -fsS --max-time 30 "$url/" >/dev/null

@@ -432,7 +432,7 @@ export function getServerConfiguration(source: EnvironmentSource = process.env):
       termiiBaseUrlValid,
       termiiSmsEnabled,
       termiiCredentialsConfigured,
-      appUrl: cleanUrl(env('NEXT_PUBLIC_APP_URL', source) || env('NEXTAUTH_URL', source) || env('RENDER_EXTERNAL_URL', source) || 'https://aurevia-et63.onrender.com'),
+      appUrl: cleanUrl(env('NEXT_PUBLIC_APP_URL', source) || env('NEXTAUTH_URL', source) || env('RENDER_EXTERNAL_URL', source)),
       configured:termiiConfigured,
       termiiConfigured,
     },
